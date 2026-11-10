@@ -1,5 +1,5 @@
 from ninja import Schema
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 
 
 class LoginInSchema(Schema):
@@ -325,7 +325,7 @@ class ClientProductOutSchema(Schema):
 
 class ClientOrderDetailOutSchema(Schema):
     id: int
-    order_id: int
+    order_id: str
     product: Optional[ClientProductOutSchema] = None
     trade_type: str
     order_status: str
@@ -342,3 +342,28 @@ class ClientOrderDetailOutSchema(Schema):
 class ClientOrderListResponseSchema(Schema):
     items: List[ClientOrderDetailOutSchema]
     total_count: int
+
+class CustomAdminUserOutSchema(Schema):
+    id: int
+    username: str
+    name: str
+    is_active: bool
+    is_superuser: bool
+    permissions: Dict[str,Any]
+    last_login: Optional[str] = None
+    created_at: str
+
+class CreateCustomAdminUserInSchema(Schema):
+    username: str
+    name: str
+    password: str
+    is_active: bool = True
+    is_super_admin: bool = False
+    permissions: Optional[Dict[str,Any]] = {}
+
+class UpdateCustomAdminUserInSchema(Schema):
+    name: Optional[str] = None
+    password: Optional[str] = None
+    is_active: Optional[bool] = None
+    is_super_admin: Optional[bool] = None
+    permissions: Optional[Dict[str,Any]] = None

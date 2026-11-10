@@ -3,15 +3,42 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.validators import MinValueValidator, MaxValueValidator
 
 
+class CustomAdminUserManager(BaseUserManager):
+    def create_user(self, username, password=None, **extra_fields):
+        if not username:
+            raise ValueError("必須提供管理員帳號")
+        user = self.model(username=username, **extra_fields)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, username, password=None, **extra_fields):
+        extra_fields.setdefault('is_super_admin', True)
+        extra_fields.setdefault('is_active', True)
+
+        if extra_fields.get('is_super_admin') is not True:
+            raise ValueError("Superuser must have is_super_admin=True.")
+
+        return self.create_user(username, password, **extra_fields)
+
 class CustomAdminUser(BaseUserManager):
+    username = models.CharField(max_length=150, unique=True, verbose_name="管理員帳號")
+    name = models.CharField(max_length=150, verbose_name="管理員名稱")
     is_super_admin = models.BooleanField(default=False, verbose_name="是否為超級管理員")
     is_active = models.BooleanField(default=True, verbose_name="是否啟用")
 
     permissions = models.JSONField(default=dict, blank=True, verbose_name="權限設定")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="建立時間")
+    objects = CustomAdminUserManager()
+
+    USERNAME_FIELD = 'username'
 
     class Meta:
         verbose_name = "管理員帳號"
-        verbose_name_plural = verbose_name
+        verbose_name_plural = verbose_name  
+
+    def __str__(self):
+        return f"{self.username} ({'超級管理員' if self.is_super_admin else '一般管理員'})"
 
 class Client(models.Model):
     account = models.CharField(max_length=50, unique=True, verbose_name="帳號")

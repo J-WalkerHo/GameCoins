@@ -69,7 +69,7 @@ def list_products(
         "data": items
     }
 
-@admin_product_router.post("/products")
+@admin_product_router.post("/products", summary="新增商品")
 def create_product(request, payload: CreateProductInSchema):
     if payload.exclusive_client:
         if not Client.objects.filter(id=payload.exclusive_client).exists():
@@ -131,7 +131,7 @@ def update_product(request, product_id: int, payload: UpdateProductInSchema):
         "message": f"商品{product.name}修改成功",   
     }
 
-@admin_product_router.delete("/products/{product_id}")
+@admin_product_router.delete("/products/{product_id}", summary="刪除商品")
 def delete_product(request, product_id: int):
     product = get_object_or_404(Product, id=product_id)
     product.delete()
@@ -140,7 +140,7 @@ def delete_product(request, product_id: int):
         "message": f"商品{product.name}刪除成功",   
     }
 
-@public_product_router.get("/products", summary="取得產品清單總表")
+@public_product_router.get("/products", summary="取得商品清單總表")
 def public_list_products(
     request, 
     trade_type: Optional[str]=None,

@@ -48,7 +48,7 @@ def create_client_order(request, payload:CreateOrderInSchema):
     if hasattr(product, 'is_active') and not product.is_active:
         raise HttpError(400, "商品目前已下架，無法下單")
 
-    if product.single_digits_allowed and payload.order_price % 10 !=0: 
+    if not product.single_digits_allowed and payload.order_price % 10 !=0: 
         raise HttpError(400, "此產品不支援下單個位數金額，請重新輸入")
     
     min_qty = getattr(product, 'min_order_quantity', getattr(product, 'moq', 0))
@@ -107,6 +107,6 @@ def get_client_order_detail(request, order_db_id: int, client_id: int):
     order = get_object_or_404(
         Order.objects.select_related('product'),
         id=order_db_id,
-        client_id=client_id  # 確保只能查自己的訂單
+        client_id=client_id  # 確保只能查自己的訂單··
     )
     return serialize_client_order(order)

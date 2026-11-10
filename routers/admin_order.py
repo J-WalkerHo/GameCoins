@@ -74,10 +74,13 @@ def list_orders(
     offset = (page - 1) * page_size
     orders_page = qs[offset:offset + page_size]
 
+    items = [serialize_order(o) for o in orders_page]
+    return {"items": items, "total_count": total_count}
+
 
 @router.get("/orders/{order_id}", response=OrderDetailOutSchema, summary="取得單筆交易訂單詳細資訊")
 def get_order_detail(request, order_id: str):
-    order = get_object_or_404(Order.objects.select_related('client', 'product'), order_id=order_id)
+    order = get_object_or_404(Order.objects.select_related('client', 'product'), id=order_id)
 
     return serialize_order(order)
 

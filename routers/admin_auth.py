@@ -23,7 +23,7 @@ class AdminJWTAuth(JWTAuth):
 # 初始化後台專用驗證器實例
 admin_auth = AdminJWTAuth()
 
-@router.post("/login", response=TokenOutSchema, auth=None)
+@router.post("/login", response=TokenOutSchema, auth=None, summary="管理員登入")
 def login(request, username: str = Form(...), password: str = Form(...)):
     """
     管理員 / 使用者登入取得 JWT Token
