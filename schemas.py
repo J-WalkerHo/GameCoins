@@ -312,7 +312,6 @@ class UpdateOrderStatusInSchema(Schema):
     order_status: str                   # pending / paid / transfered / completed / cancelled / failed
 
 class CreateOrderInSchema(Schema):
-    client_id: int
     product_id: int
     order_price: int
     game_id: str
@@ -367,3 +366,12 @@ class UpdateCustomAdminUserInSchema(Schema):
     is_active: Optional[bool] = None
     is_super_admin: Optional[bool] = None
     permissions: Optional[Dict[str,Any]] = None
+
+class ClientLoginInSchema(Schema):
+    account: str
+    password: str
+    # line_user_id:Optional[str] = None
+
+class ChangePasswordInSchema(Schema):
+    old_password: str
+    new_password: str

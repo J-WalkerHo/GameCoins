@@ -8,10 +8,11 @@ import random
 
 from tokens.models import Order, Product
 from accounts.models import Client
+from accounts.auth import client_auth  # 引入會員驗證器
 
 from schemas import CreateOrderInSchema, ClientProductOutSchema, ClientOrderDetailOutSchema, ClientOrderListResponseSchema
 
-router = Router(tags=["前台會員-訂單交易"])
+router = Router(tags=["前台會員-訂單交易"], auth=client_auth) # 使用會員驗證器
 
 def generate_order_id() -> str:
     now_str = timezone.now().strftime("%Y%m%d%H%M%S")
@@ -42,7 +43,11 @@ def serialize_client_order(o: Order) -> dict:
 
 @router.post("/orders", response=ClientOrderDetailOutSchema)
 def create_client_order(request, payload:CreateOrderInSchema):
-    client = get_object_or_404(Client, id=payload.client_id)
+    client = request.auth  # 直接取得目前登入的會員物件
+
+    if not client.is_tradable:
+        raise HttpError(403, "您的帳號目前已被限制交易功能")
+    
     product = get_object_or_404(Product, id=payload.product_id)
 
     if hasattr(product, 'is_active') and not product.is_active:
@@ -85,12 +90,12 @@ def create_client_order(request, payload:CreateOrderInSchema):
 @router.get("/orders", response=ClientOrderListResponseSchema)
 def list_client_orders(
     request,
-    client_id: int,                      # 會員 ID
     order_status: Optional[str] = None,  # pending / paid / transfered / completed / cancelled / failed
     page: int = 1,
     page_size: int = 10
 ):
-    qs = Order.objects.filter(client_id=client_id).select_related('product').order_by('-id')
+    client = request.auth
+    qs = Order.objects.filter(client=client).select_related('product').order_by('-id')
 
     if order_status:
         qs = qs.filter(order_status=order_status)
@@ -103,10 +108,11 @@ def list_client_orders(
     return {"items": items, "total_count": total_count}
 
 @router.get("/orders/{order_db_id}", response=ClientOrderDetailOutSchema)
-def get_client_order_detail(request, order_db_id: int, client_id: int):
+def get_client_order_detail(request, order_db_id: int):
+    client = request.auth
     order = get_object_or_404(
         Order.objects.select_related('product'),
         id=order_db_id,
-        client_id=client_id  # 確保只能查自己的訂單··
+        client=client  # 確保只能查自己的訂單
     )
     return serialize_client_order(order)
